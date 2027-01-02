@@ -11,6 +11,7 @@ import com.neerfin.backend.product.dto.*;
 import com.neerfin.backend.product.entity.Product;
 import com.neerfin.backend.product.entity.ProductImage;
 import com.neerfin.backend.product.enums.SellingType;
+import com.neerfin.backend.product.pricing.ProductPricing;
 import com.neerfin.backend.product.repository.ProductRepository;
 import com.neerfin.backend.product.validation.OrderWeightRules;
 
@@ -72,6 +73,14 @@ public class ProductService {
                 request.pricePerFish()
         );
 
+        validateOriginalPrice(
+                request.sellingType(),
+                request.pricePerKg(),
+                request.originalPricePerKg(),
+                request.pricePerFish(),
+                request.originalPricePerFish()
+        );
+
         validateOrderWeightRules(
                 request.sellingType(),
                 request.minOrderWeightGrams(),
@@ -95,7 +104,19 @@ public class ProductService {
         product.setSellingType(request.sellingType());
 
         product.setPricePerKg(request.pricePerKg());
+        product.setOriginalPricePerKg(
+                ProductPricing.normalizeOriginalPrice(
+                        request.pricePerKg(),
+                        request.originalPricePerKg()
+                )
+        );
         product.setPricePerFish(request.pricePerFish());
+        product.setOriginalPricePerFish(
+                ProductPricing.normalizeOriginalPrice(
+                        request.pricePerFish(),
+                        request.originalPricePerFish()
+                )
+        );
 
         product.setMinOrderWeightGrams(request.minOrderWeightGrams());
         product.setWeightIncrementGrams(request.weightIncrementGrams());
@@ -262,6 +283,14 @@ public class ProductService {
                 request.pricePerFish()
         );
 
+        validateOriginalPrice(
+                request.sellingType(),
+                request.pricePerKg(),
+                request.originalPricePerKg(),
+                request.pricePerFish(),
+                request.originalPricePerFish()
+        );
+
         validateOrderWeightRules(
                 request.sellingType(),
                 request.minOrderWeightGrams(),
@@ -281,7 +310,19 @@ public class ProductService {
         product.setDescription(clean(request.description()));
 
         product.setPricePerKg(request.pricePerKg());
+        product.setOriginalPricePerKg(
+                ProductPricing.normalizeOriginalPrice(
+                        request.pricePerKg(),
+                        request.originalPricePerKg()
+                )
+        );
         product.setPricePerFish(request.pricePerFish());
+        product.setOriginalPricePerFish(
+                ProductPricing.normalizeOriginalPrice(
+                        request.pricePerFish(),
+                        request.originalPricePerFish()
+                )
+        );
 
         product.setMinOrderWeightGrams(request.minOrderWeightGrams());
         product.setWeightIncrementGrams(request.weightIncrementGrams());
@@ -401,6 +442,29 @@ public class ProductService {
                                 "and null pricePerKg."
                 );
             }
+        }
+    }
+
+    // --------------------------------------------------
+    // VALIDATE ORIGINAL (BEFORE-DISCOUNT) PRICE
+    // --------------------------------------------------
+
+    private void validateOriginalPrice(
+            SellingType sellingType,
+            BigDecimal pricePerKg,
+            BigDecimal originalPricePerKg,
+            BigDecimal pricePerFish,
+            BigDecimal originalPricePerFish
+    ) {
+        String error = ProductPricing.validateOriginalPrice(
+                sellingType,
+                pricePerKg,
+                originalPricePerKg,
+                pricePerFish,
+                originalPricePerFish
+        );
+        if (error != null) {
+            throw bad(error);
         }
     }
 
@@ -763,7 +827,10 @@ public class ProductService {
                 product.getSellingType(),
 
                 product.getPricePerKg(),
+                product.getOriginalPricePerKg(),
                 product.getPricePerFish(),
+                product.getOriginalPricePerFish(),
+                ProductPricing.calculateDiscountPercentage(product),
 
                 product.getMinOrderWeightGrams(),
                 product.getWeightIncrementGrams(),

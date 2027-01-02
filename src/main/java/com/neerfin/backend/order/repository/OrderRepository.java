@@ -35,4 +35,16 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     Page<Order> searchAdminOrders(@Param("status") OrderStatus status,
                                   @Param("keyword") String keyword,
                                   Pageable pageable);
+
+    @Query("""
+            select count(o) > 0 from Order o
+            join o.items i
+            where o.customer.id = :customerId
+              and o.status = com.neerfin.backend.order.enums.OrderStatus.DELIVERED
+              and i.productId = :productId
+            """)
+    boolean existsDeliveredOrderForProduct(
+            @Param("customerId") Long customerId,
+            @Param("productId") Long productId
+    );
 }

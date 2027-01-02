@@ -9,7 +9,9 @@ import com.neerfin.backend.product.browsing.dto.ProductBrowseResponse;
 import com.neerfin.backend.product.entity.Product;
 import com.neerfin.backend.product.entity.ProductImage;
 import com.neerfin.backend.product.enums.SellingType;
+import com.neerfin.backend.product.pricing.ProductPricing;
 import com.neerfin.backend.product.repository.ProductRepository;
+import com.neerfin.backend.review.service.ProductReviewService;
 
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.JoinType;
@@ -30,17 +32,21 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 @Service
 @Transactional(readOnly = true)
 public class ProductBrowsingService {
 
     private final ProductRepository productRepository;
+    private final ProductReviewService productReviewService;
 
     public ProductBrowsingService(
-            ProductRepository productRepository
+            ProductRepository productRepository,
+            ProductReviewService productReviewService
     ) {
         this.productRepository = productRepository;
+        this.productReviewService = productReviewService;
     }
 
     // --------------------------------------------------
@@ -83,10 +89,24 @@ public class ProductBrowsingService {
                         pageable
                 );
 
+        List<Long> productIds = productPage.getContent()
+                .stream()
+                .map(Product::getId)
+                .toList();
+
+        Map<Long, ProductReviewService.RatingAggregate> ratings =
+                productReviewService.getRatingAggregates(productIds);
+
         List<ProductBrowseResponse> products =
                 productPage.getContent()
                         .stream()
-                        .map(this::mapToBrowseResponse)
+                        .map(product -> mapToBrowseResponse(
+                                product,
+                                ratings.getOrDefault(
+                                        product.getId(),
+                                        ProductReviewService.RatingAggregate.EMPTY
+                                )
+                        ))
                         .toList();
 
         return new ProductBrowsePageResponse(
@@ -128,7 +148,15 @@ public class ProductBrowsingService {
                         )
                 );
 
-        return mapToBrowseResponse(product);
+        ProductReviewService.RatingAggregate rating =
+                productReviewService
+                        .getRatingAggregates(List.of(product.getId()))
+                        .getOrDefault(
+                                product.getId(),
+                                ProductReviewService.RatingAggregate.EMPTY
+                        );
+
+        return mapToBrowseResponse(product, rating);
     }
 
     // --------------------------------------------------
@@ -265,7 +293,8 @@ public class ProductBrowsingService {
     // --------------------------------------------------
 
     private ProductBrowseResponse mapToBrowseResponse(
-            Product product
+            Product product,
+            ProductReviewService.RatingAggregate rating
     ) {
         List<ProductBrowseImageResponse> images =
                 product.getImages()
@@ -292,7 +321,13 @@ public class ProductBrowsingService {
                 product.getSellingType(),
 
                 product.getPricePerKg(),
+                product.getOriginalPricePerKg(),
                 product.getPricePerFish(),
+                product.getOriginalPricePerFish(),
+                ProductPricing.calculateDiscountPercentage(product),
+
+                rating.averageRating(),
+                rating.reviewCount(),
 
                 product.getMinOrderWeightGrams(),
                 product.getWeightIncrementGrams(),

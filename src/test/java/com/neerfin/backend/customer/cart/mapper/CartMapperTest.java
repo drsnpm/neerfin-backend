@@ -82,6 +82,32 @@ class CartMapperTest {
         assertEquals(new BigDecimal("550.00"), response.subtotal());
     }
 
+    @Test
+    void mapsOriginalPriceAndDiscountAmountForWeightProduct() {
+        Product product = new Product();
+        product.setName("Seer Fish");
+        product.setSellingType(SellingType.WEIGHT);
+        product.setPricePerKg(new BigDecimal("800.00"));
+        product.setOriginalPricePerKg(new BigDecimal("1000.00"));
+        product.setMinOrderWeightGrams(500L);
+        product.setWeightIncrementGrams(250L);
+
+        CartItem item = new CartItem();
+        item.setProduct(product);
+        item.setQuantity(500L);
+
+        User customer = mock(User.class);
+        when(customer.getId()).thenReturn(1L);
+
+        Cart cart = mock(Cart.class);
+        when(cart.getCustomer()).thenReturn(customer);
+
+        CartItemResponse response = CartMapper.toResponse(cart, List.of(item)).items().get(0);
+        assertEquals(new BigDecimal("1000.00"), response.originalBasePrice());
+        assertEquals(new BigDecimal("400.00"), response.baseSubtotal());
+        assertEquals(new BigDecimal("100.00"), response.discountAmount());
+    }
+
     private CartItemResponse mapItem(
             SellingType sellingType,
             String basePrice,

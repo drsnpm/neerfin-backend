@@ -9,7 +9,9 @@ CREATE TABLE products (
     selling_type VARCHAR(20) NOT NULL,
 
     price_per_kg NUMERIC(12, 2),
+    original_price_per_kg NUMERIC(12, 2),
     price_per_fish NUMERIC(12, 2),
+    original_price_per_fish NUMERIC(12, 2),
 
     min_order_weight_grams BIGINT,
     weight_increment_grams BIGINT,
@@ -57,6 +59,21 @@ CREATE TABLE products (
                     AND stock_fish_count IS NOT NULL
                     AND stock_fish_count >= 0
                     AND stock_weight_grams IS NULL
+            )
+        ),
+
+    CONSTRAINT ck_products_original_price
+        CHECK (
+            (
+                selling_type IN ('WEIGHT', 'PROCESSED_WEIGHT')
+                    AND original_price_per_fish IS NULL
+                    AND (original_price_per_kg IS NULL OR original_price_per_kg >= price_per_kg)
+            )
+            OR
+            (
+                selling_type = 'WHOLE_FISH'
+                    AND original_price_per_kg IS NULL
+                    AND (original_price_per_fish IS NULL OR original_price_per_fish >= price_per_fish)
             )
         ),
 

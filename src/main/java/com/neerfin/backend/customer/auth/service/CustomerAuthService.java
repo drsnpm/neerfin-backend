@@ -176,7 +176,7 @@ public class CustomerAuthService {
 
             customer = new User();
 
-            customer.setName("Customer");
+            customer.setName("Superstar");
             customer.setMobileNumber(mobileNumber);
             customer.setRole(UserRole.CUSTOMER);
             customer.setActive(true);

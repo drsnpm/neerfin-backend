@@ -29,7 +29,15 @@ public record ProductUpdateRequest(
 
         @DecimalMin("0.01")
         @Digits(integer = 10, fraction = 2)
+        BigDecimal originalPricePerKg,
+
+        @DecimalMin("0.01")
+        @Digits(integer = 10, fraction = 2)
         BigDecimal pricePerFish,
+
+        @DecimalMin("0.01")
+        @Digits(integer = 10, fraction = 2)
+        BigDecimal originalPricePerFish,
 
         @Positive
         Long minOrderWeightGrams,

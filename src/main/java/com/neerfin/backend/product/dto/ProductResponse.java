@@ -22,7 +22,13 @@ public record ProductResponse(
 
         BigDecimal pricePerKg,
 
+        BigDecimal originalPricePerKg,
+
         BigDecimal pricePerFish,
+
+        BigDecimal originalPricePerFish,
+
+        Integer discountPercentage,
 
         Long minOrderWeightGrams,
 

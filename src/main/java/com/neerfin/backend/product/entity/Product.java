@@ -36,8 +36,14 @@ public class Product {
     @Column(name = "price_per_kg", precision = 12, scale = 2)
     private BigDecimal pricePerKg;
 
+    @Column(name = "original_price_per_kg", precision = 12, scale = 2)
+    private BigDecimal originalPricePerKg;
+
     @Column(name = "price_per_fish", precision = 12, scale = 2)
     private BigDecimal pricePerFish;
+
+    @Column(name = "original_price_per_fish", precision = 12, scale = 2)
+    private BigDecimal originalPricePerFish;
 
     @Column(name = "min_order_weight_grams")
     private Long minOrderWeightGrams;
@@ -170,12 +176,28 @@ public class Product {
         this.pricePerKg = pricePerKg;
     }
 
+    public BigDecimal getOriginalPricePerKg() {
+        return originalPricePerKg;
+    }
+
+    public void setOriginalPricePerKg(BigDecimal originalPricePerKg) {
+        this.originalPricePerKg = originalPricePerKg;
+    }
+
     public BigDecimal getPricePerFish() {
         return pricePerFish;
     }
 
     public void setPricePerFish(BigDecimal pricePerFish) {
         this.pricePerFish = pricePerFish;
+    }
+
+    public BigDecimal getOriginalPricePerFish() {
+        return originalPricePerFish;
+    }
+
+    public void setOriginalPricePerFish(BigDecimal originalPricePerFish) {
+        this.originalPricePerFish = originalPricePerFish;
     }
 
     public Long getMinOrderWeightGrams() {

@@ -21,7 +21,17 @@ public record ProductBrowseResponse(
 
         BigDecimal pricePerKg,
 
+        BigDecimal originalPricePerKg,
+
         BigDecimal pricePerFish,
+
+        BigDecimal originalPricePerFish,
+
+        Integer discountPercentage,
+
+        Double averageRating,
+
+        Long reviewCount,
 
         Long minOrderWeightGrams,
 

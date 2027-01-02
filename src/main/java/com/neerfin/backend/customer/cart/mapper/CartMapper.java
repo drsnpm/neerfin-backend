@@ -4,6 +4,7 @@ import com.neerfin.backend.customer.cart.dto.CartItemResponse;
 import com.neerfin.backend.customer.cart.dto.CartResponse;
 import com.neerfin.backend.customer.cart.entity.Cart;
 import com.neerfin.backend.customer.cart.entity.CartItem;
+import com.neerfin.backend.product.pricing.ProductPricing;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -44,6 +45,8 @@ public final class CartMapper {
         var sellingType = product.getSellingType();
 
         BigDecimal basePrice;
+        BigDecimal originalBasePrice = ProductPricing.resolveOriginalUnitPrice(product);
+        BigDecimal discountAmount = BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
         BigDecimal cuttingPrice = cutting != null
                 ? cutting.getAdditionalPrice()
                 : BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
@@ -72,6 +75,17 @@ public final class CartMapper {
                             RoundingMode.HALF_UP
                     );
 
+            if (originalBasePrice != null) {
+                BigDecimal originalBaseSubtotal = originalBasePrice
+                        .multiply(BigDecimal.valueOf(item.getQuantity()))
+                        .divide(
+                                BigDecimal.valueOf(1000),
+                                2,
+                                RoundingMode.HALF_UP
+                        );
+                discountAmount = originalBaseSubtotal.subtract(baseSubtotal).max(BigDecimal.ZERO);
+            }
+
             subtotal = effectiveUnitPrice
                     .multiply(BigDecimal.valueOf(item.getQuantity()))
                     .divide(
@@ -88,6 +102,13 @@ public final class CartMapper {
             baseSubtotal = basePrice
                     .multiply(BigDecimal.valueOf(item.getQuantity()))
                     .setScale(2, RoundingMode.HALF_UP);
+
+            if (originalBasePrice != null) {
+                BigDecimal originalBaseSubtotal = originalBasePrice
+                        .multiply(BigDecimal.valueOf(item.getQuantity()))
+                        .setScale(2, RoundingMode.HALF_UP);
+                discountAmount = originalBaseSubtotal.subtract(baseSubtotal).max(BigDecimal.ZERO);
+            }
 
             subtotal = effectiveUnitPrice.multiply(
                     BigDecimal.valueOf(item.getQuantity())
@@ -122,6 +143,8 @@ public final class CartMapper {
                 item.getQuantity(),
                 quantityUnit,
                 basePrice,
+                originalBasePrice,
+                discountAmount.setScale(2, RoundingMode.HALF_UP),
                 cuttingPrice,
                 baseSubtotal,
                 cuttingSubtotal,

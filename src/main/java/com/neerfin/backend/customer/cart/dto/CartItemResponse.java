@@ -20,6 +20,10 @@ public record CartItemResponse(
 
         BigDecimal basePrice,
 
+        BigDecimal originalBasePrice,
+
+        BigDecimal discountAmount,
+
         BigDecimal cuttingAdditionalPrice,
 
         BigDecimal baseSubtotal,

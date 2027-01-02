@@ -31,6 +31,7 @@ public final class OrderMapper {
 
     private static OrderItemResponse toItemResponse(OrderItem item) {
         return new OrderItemResponse(item.getId(), item.getProductId(), item.getProductName(),
+                item.getProductImageUrl(),
                 item.getSellingType(), item.getQuantity(), item.getQuantityUnit(),
                 item.getBaseUnitPrice(), item.getCuttingOptionId(), item.getCuttingName(),
                 item.getCuttingPrice(), item.getEffectiveUnitPrice(), item.getLineTotal());

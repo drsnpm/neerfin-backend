@@ -25,6 +25,7 @@ import com.neerfin.backend.order.enums.PaymentStatus;
 import com.neerfin.backend.order.mapper.OrderMapper;
 import com.neerfin.backend.order.repository.OrderRepository;
 import com.neerfin.backend.product.entity.Product;
+import com.neerfin.backend.product.entity.ProductImage;
 import com.neerfin.backend.product.enums.SellingType;
 import com.neerfin.backend.product.repository.ProductRepository;
 import com.neerfin.backend.product.validation.OrderWeightRules;
@@ -301,9 +302,16 @@ public class OrderService {
 
             // Create order item snapshot.
             OrderItem snapshot = new OrderItem();
+            ProductImage primaryImage = product.getImages().stream()
+                    .filter(image -> Boolean.TRUE.equals(image.getIsPrimary()))
+                    .findFirst()
+                    .orElseGet(() -> product.getImages().stream().findFirst().orElse(null));
 
             snapshot.setProductId(product.getId());
             snapshot.setProductName(product.getName());
+            snapshot.setProductImageUrl(
+                    primaryImage == null ? null : primaryImage.getImageUrl()
+            );
             snapshot.setSellingType(product.getSellingType());
             snapshot.setQuantity(quantity);
             snapshot.setQuantityUnit(quantityUnit);
